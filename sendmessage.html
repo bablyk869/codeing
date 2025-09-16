@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Emergency Alert</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #dc3545;
+        }
+
+        button {
+            background-color: #dc3545;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #c82333;
+        }
+
+        #status {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>🚨 SOS Emergency Alert 🚨</h2>
+        <p>Click the button to send an SOS alert with your live location.</p>
+        <button onclick="sendSOS()">Send SOS Alert</button>
+        <p id="status"></p>
+    </div>
+
+    <script>
+        function sendSOS() {
+            if (!navigator.geolocation) {
+                document.getElementById("status").innerText = "❌ Geolocation is not supported by your browser!";
+                return;
+            }
+
+            document.getElementById("status").innerText = "Fetching location... Please allow location access.";
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    let latitude = position.coords.latitude;
+                    let longitude = position.coords.longitude;
+                    let locationLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                    let message = `🚨 SOS Alert! 🚨\nI'm in danger! Please help!\n📍 My Location: ${locationLink}`;
+
+                    document.getElementById("status").innerHTML = "📍 Location found! Sending alerts...";
+
+                    // WhatsApp Alert
+                    let phoneNumber = "+7488405454"; // Replace with actual emergency contact number
+                    let whatsappURL = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodeURIComponent(message)}`;
+                    window.open(whatsappURL, "_blank");  
+                },
+                (error) => {
+                    let errorMessage = "";
+                    switch (error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = "❌ Location access denied! Please enable location permissions.";
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = "⚠️ Location information is unavailable!";
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = "⏳ Location request timed out!";
+                            break;
+                        default:
+                            errorMessage = "⚠️ Unknown error occurred while fetching location.";
+                            break;
+                    }
+                    document.getElementById("status").innerHTML = errorMessage;
+                }
+            );
+        }
+    </script>
+
+</body>
+
+</html>
